@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de-CH" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Preis am Knopf prüfen · Lokales HTML-Beispiel</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0; background: white; color: #172441;
+    font: 18px/1.45 Lato, system-ui, sans-serif;
+  }
+  main { width: min(790px, 89%); margin: clamp(32px, 9vh, 105px) auto 48px }
+  h1, h2, p, pre { margin: 0 }
+  h1 { font-size: clamp(32px, 6vw, 53px); font-weight: 900; line-height: 1.1; letter-spacing: -.039em }
+  header { margin-bottom: 38px }
+  header p { margin-top: 9px; color: #47536c }
+  section { border-block: 1px solid #c8cede; padding: 30px 0 }
+  section p { font-size: clamp(19px, 3vw, 23px) }
+  .zeile, output { display: flex; align-items: center }
+  .zeile { justify-content: space-between; gap: 22px; margin: 20px 0 22px; flex-wrap: wrap }
+  .preis { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline }
+  strong {
+    font-size: clamp(58px, 9vw, 86px); font-weight: 900; letter-spacing: -.05em;
+    line-height: 1.1; font-variant-numeric: tabular-nums;
+  }
+  .preis span {
+    font-size: clamp(24px, 4vw, 32px); font-weight: 700; letter-spacing: -.025em;
+    padding: 1px 7px 5px; border-radius: 4px;
+  }
+  .falsch { background: #ffeaec; text-decoration: underline wavy #c32643 1.7px; text-underline-offset: 6px }
+  .richtig { background: #d6f6e9 }
+  button, summary { cursor: pointer; font: 700 17px/1.4 Lato, system-ui, sans-serif }
+  button {
+    background: #3439b8; color: white; padding: 15px 23px; min-width: 223px;
+    border: 0; border-radius: 7px;
+  }
+  :focus-visible { outline: 3px solid #3439b8; outline-offset: 5px }
+  output { gap: 10px; font-weight: 700; overflow-wrap: anywhere }
+  output::before {
+    content: "×"; font: 700 22px/22px Arial, sans-serif; text-align: center;
+    width: 22px; flex: none; border: 2px solid; border-radius: 50%;
+  }
+  output[data-ok]::before { content: "✓"; font-size: 16px }
+  .falsch, output { color: #a41d37 }
+  .richtig, output[data-ok] { color: #09664f }
+  h2 { margin: 30px 0 13px; font-size: 21px; letter-spacing: -.018em }
+  pre {
+    white-space: pre-wrap; overflow-wrap: anywhere; padding: 17px 20px;
+    background: #f2f4fc; border-left: 3px solid #858cef;
+    font: 15px/1.65 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  details { margin-top: 5px }
+  summary { color: #3439b8; padding-block: 12px; width: fit-content }
+  @media (hover:hover) and (pointer:fine) {
+    button:hover { background: #262790 }
+    summary:hover { text-decoration: underline; text-underline-offset: 4px }
+  }
+  @media (prefers-reduced-motion:no-preference) { button:active { transform: scale(.98) } }
+  @media (max-width: 650px) {
+    body { font-size: 16px }
+    header { margin-bottom: 24px }
+    section { padding: 22px 0 }
+    .zeile { margin-block: 14px 18px; gap: 18px }
+    button { width: 100%; min-width: 0 }
+    h2 { margin: 22px 0 10px; font-size: 19px }
+    pre { font-size: 14px; padding: 12px }
+    #aufruf { padding-inline: 8px; font-size: 13px; letter-spacing: -.02em }
+    output { align-items: flex-start }
+  }
+</style>
+<main>
+  <header>
+    <h1>Preis am Knopf prüfen</h1>
+    <p>Lokales HTML-Beispiel. Der Knopf ändert nur den Text.</p>
+  </header>
+  <section>
+    <p>Ein Schliessfach kostet 18 € pro Monat.</p>
+    <div class="zeile">
+      <div class="preis"><strong>18 €</strong><span>einmalig</span></div>
+      <button type="button" id="wechsel">«pro Monat» einsetzen</button>
+    </div>
+    <output aria-live="polite"></output>
+    <noscript>Die Prüfung braucht JavaScript.</noscript>
+  </section>
+  <h2>Dieser Test läuft hier</h2>
+  <pre id="aufruf"></pre>
+  <details>
+    <summary>Funktion pruefe ansehen</summary>
+    <pre id="funktion"></pre>
+  </details>
+</main>
+<script id="vergleich">
+function pruefe(block, stelle, soll) {
+  const treffer = block.querySelectorAll(stelle);
+  if (treffer.length !== 1) throw Error(`${stelle}: ${treffer.length} Treffer`);
+  const el = treffer[0];
+  if (el.childElementCount) throw Error(`${stelle}: Text ohne Unterelemente wählen`);
+  const { width, height } = el.getBoundingClientRect();
+  const sichtbar = el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true });
+  if (!sichtbar || !width || !height)
+    throw Error(`${stelle}: Sichtbarkeit nicht bestätigt`);
+  const ist = el.innerText.trim().replace(/\s+/g, " ");
+  if (!ist || ist !== soll) throw Error(`Am Knopf: «${ist}». Erwartet: «${soll}».`);
+}
+</script>
+<script>
+function test() {
+  const block = document
+    .querySelector("#wechsel")
+    .parentElement;
+  pruefe(block, ".preis strong", "18 €");
+  pruefe(block, ".preis span", "pro Monat");
+}
+
+const knopf = document.querySelector("#wechsel");
+const zeit = document.querySelector(".preis > span");
+const meldung = document.querySelector("output");
+const zeilen = test.toString().split("\n").slice(1, -1);
+document.querySelector("#aufruf").textContent = zeilen.map(s => s.slice(2)).join("\n");
+document.querySelector("#funktion").textContent = pruefe.toString();
+
+function anzeigen() {
+  if (zeit) zeit.className = "";
+  knopf.disabled = !zeit;
+  try {
+    test();
+    zeit.className = "richtig";
+    meldung.toggleAttribute("data-ok", true);
+    meldung.textContent = "Betrag und Zeitraum entsprechen der Vorgabe.";
+  } catch (fehler) {
+    if (zeit && zeit.textContent === "einmalig") zeit.className = "falsch";
+    meldung.toggleAttribute("data-ok", false);
+    meldung.textContent = fehler.message;
+  }
+}
+
+knopf.onclick = () => {
+  const korrigieren = zeit.textContent === "einmalig";
+  zeit.textContent = korrigieren ? "pro Monat" : "einmalig";
+  knopf.textContent = korrigieren ? "Fehler wieder zeigen" : "«pro Monat» einsetzen";
+  anzeigen();
+};
+anzeigen();
+</script>
+</html>
